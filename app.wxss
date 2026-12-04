@@ -1,0 +1,58 @@
+page {
+    min-height: 100%;
+    background: #0e1013;
+    color: #f2f4f7;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    --bg: #0e1013;
+    --surface: #171a1f;
+    --surface-2: #1f2329;
+    --line: rgba(255, 255, 255, 0.08);
+    --text: #f2f4f7;
+    --text-2: #9aa3b0;
+    --text-3: #6b7480;
+    --accent: #ffb86b;
+    --accent-2: #7c9cff;
+}
+
+button {
+    border-radius: 16rpx;
+}
+
+button::after {
+    border: none;
+}
+
+/* 通用骨架屏动画 */
+@keyframes wbShimmer {
+    0% {
+        opacity: 0.35;
+    }
+    50% {
+        opacity: 0.75;
+    }
+    100% {
+        opacity: 0.35;
+    }
+}
+
+.wb-shimmer {
+    background: #23272e;
+    animation: wbShimmer 1.4s ease-in-out infinite;
+}
+
+.wb-ellipsis {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wb-clamp-2 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.safe-bottom {
+    padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}

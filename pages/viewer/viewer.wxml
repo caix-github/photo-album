@@ -1,0 +1,104 @@
+<view class="viewer">
+    <view class="empty" wx:if="{{errorText}}">
+        <text class="empty-icon">🗂</text>
+        <text class="empty-text">{{errorText}}</text>
+        <view class="empty-btn" bindtap="handleBack">返回相册</view>
+    </view>
+
+    <block wx:else>
+        <swiper
+            class="swiper"
+            current="{{current}}"
+            circular="{{items.length > 1}}"
+            bindchange="onSwiperChange"
+        >
+            <swiper-item wx:for="{{items}}" wx:key="id">
+                <view class="slide" bindtap="toggleChrome">
+                    <image
+                        wx:if="{{!item.isVideo}}"
+                        class="slide-image"
+                        src="{{item.url}}"
+                        mode="aspectFit"
+                        show-menu-by-longpress
+                    />
+                    <video
+                        wx:else
+                        class="slide-video"
+                        src="{{item.url}}"
+                        poster="{{item.poster}}"
+                        object-fit="contain"
+                        show-center-play-btn
+                        enable-progress-gesture
+                        bindtap="toggleChrome"
+                    ></video>
+                </view>
+            </swiper-item>
+        </swiper>
+
+        <!-- 顶部栏 -->
+        <view class="topbar {{showChrome ? '' : 'bar-hidden'}}">
+            <view class="bar-btn" catchtap="handleBack">
+                <text class="bar-icon">‹</text>
+            </view>
+            <view class="topbar-center">
+                <text class="topbar-title wb-ellipsis">{{currentItem.title}}</text>
+                <text class="topbar-count">{{current + 1}} / {{items.length}}</text>
+            </view>
+            <view class="bar-btn" catchtap="toggleInfo">
+                <text class="bar-icon">ⓘ</text>
+            </view>
+        </view>
+
+        <!-- 底部操作栏 -->
+        <view class="bottombar {{showChrome ? '' : 'bar-hidden'}}">
+            <view class="bar-action" catchtap="handleSave">
+                <text class="action-icon">↓</text>
+                <text class="action-label">保存</text>
+            </view>
+            <view class="bar-action" catchtap="handleEdit">
+                <text class="action-icon">✎</text>
+                <text class="action-label">编辑</text>
+            </view>
+            <view class="bar-action" catchtap="handleDelete">
+                <text class="action-icon action-danger">🗑</text>
+                <text class="action-label">移除</text>
+            </view>
+        </view>
+
+        <!-- 详情抽屉 -->
+        <view class="info-mask" wx:if="{{showInfo}}" catchtap="toggleInfo"></view>
+        <view class="info-panel" wx:if="{{showInfo}}">
+            <view class="info-handle"></view>
+            <view class="info-head">
+                <text class="info-title">{{currentItem.title}}</text>
+                <text class="info-type">{{currentItem.typeLabel}}</text>
+            </view>
+            <view class="info-tag" style="background: {{currentItem.categoryColor}};">
+                {{currentItem.categoryIcon}} {{currentItem.categoryName}}
+            </view>
+            <text class="info-note" wx:if="{{currentItem.note}}">{{currentItem.note}}</text>
+            <view class="info-list">
+                <view class="info-row">
+                    <text class="info-key">拍摄地点</text>
+                    <text class="info-value">{{currentItem.location || '未记录'}}</text>
+                </view>
+                <view class="info-row">
+                    <text class="info-key">添加时间</text>
+                    <text class="info-value">{{currentItem.dateText}}</text>
+                </view>
+                <view class="info-row">
+                    <text class="info-key">尺寸</text>
+                    <text class="info-value">{{currentItem.width}} × {{currentItem.height}}</text>
+                </view>
+                <view class="info-row">
+                    <text class="info-key">{{currentItem.isVideo ? '时长' : '文件大小'}}</text>
+                    <text class="info-value">{{currentItem.isVideo ? currentItem.durationText : (currentItem.sizeText || '未知')}}</text>
+                </view>
+            </view>
+            <view class="info-actions safe-bottom">
+                <view class="info-btn" catchtap="handleEdit">编辑信息</view>
+                <view class="info-btn info-btn-danger" catchtap="handleDelete">移出相册</view>
+            </view>
+        </view>
+    </block>
+</view>

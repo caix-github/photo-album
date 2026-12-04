@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "光影相册",
+  "navigationBarBackgroundColor": "#0e1013",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#0e1013",
+  "backgroundTextStyle": "dark",
+  "usingComponents": {}
+}

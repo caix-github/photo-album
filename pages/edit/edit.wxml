@@ -1,0 +1,113 @@
+<view class="page">
+    <view class="error-bar" wx:if="{{errorText}}">
+        <text class="error-text">{{errorText}}</text>
+    </view>
+
+    <view class="not-found" wx:if="{{!errorText && mode === 'edit' && !picked}}">
+        <text class="not-found-text">找不到这条内容，可能已被移除</text>
+        <view class="primary-btn" bindtap="handleCancel">返回</view>
+    </view>
+
+    <block wx:else>
+        <!-- 媒体选择区 -->
+        <view class="picker" bindtap="handlePick">
+            <block wx:if="{{previewPath}}">
+                <image class="picker-image" src="{{previewPath}}" mode="aspectFill" />
+                <view class="picker-overlay">
+                    <view class="picker-tag">
+                        {{mediaType === 'video' ? '▶ 视频' : '▣ 照片'}}
+                    </view>
+                    <view class="picker-replace">更换</view>
+                </view>
+            </block>
+            <block wx:else>
+                <view class="picker-empty">
+                    <text class="picker-icon">＋</text>
+                    <text class="picker-title">选择照片或视频</text>
+                    <text class="picker-hint">支持从相册选择，视频最长 60 秒</text>
+                </view>
+            </block>
+            <view class="picker-loading" wx:if="{{pending}}">
+                <view class="loading-ring"></view>
+            </view>
+        </view>
+
+        <view class="meta-strip" wx:if="{{picked}}">
+            <text class="meta-item" wx:if="{{width}}">{{width}} × {{height}}</text>
+            <text class="meta-item" wx:if="{{durationText}}">时长 {{durationText}}</text>
+            <text class="meta-item" wx:if="{{sizeText}}">{{sizeText}}</text>
+        </view>
+
+        <!-- 表单 -->
+        <view class="form-card">
+            <view class="field">
+                <text class="field-label">标题</text>
+                <input
+                    class="field-input"
+                    value="{{title}}"
+                    placeholder="给这份回忆起个名字"
+                    placeholder-class="field-placeholder"
+                    maxlength="30"
+                    bindinput="handleTitleInput"
+                />
+            </view>
+
+            <view class="field">
+                <text class="field-label">分类</text>
+                <view class="category-row">
+                    <view
+                        class="category-item {{categoryId === item.id ? 'category-active' : ''}}"
+                        wx:for="{{categories}}"
+                        wx:key="id"
+                        data-id="{{item.id}}"
+                        bindtap="handleCategorySelect"
+                    >
+                        <text class="category-icon">{{item.icon}}</text>
+                        <text class="category-name">{{item.name}}</text>
+                    </view>
+                    <view class="category-item category-add" bindtap="handleAddCategory">
+                        <text class="category-icon">＋</text>
+                        <text class="category-name">新建</text>
+                    </view>
+                </view>
+            </view>
+
+            <view class="field">
+                <text class="field-label">地点</text>
+                <input
+                    class="field-input"
+                    value="{{location}}"
+                    placeholder="例如：杭州 · 西湖"
+                    placeholder-class="field-placeholder"
+                    maxlength="40"
+                    bindinput="handleLocationInput"
+                />
+            </view>
+
+            <view class="field field-last">
+                <text class="field-label">备注</text>
+                <textarea
+                    class="field-textarea"
+                    value="{{note}}"
+                    placeholder="写下当时的心情、光线、声音…"
+                    placeholder-class="field-placeholder"
+                    maxlength="200"
+                    auto-height
+                    bindinput="handleNoteInput"
+                />
+            </view>
+        </view>
+
+        <view class="date-line">
+            <text class="date-label">{{mode === 'create' ? '添加时间' : '记录时间'}}</text>
+            <text class="date-value">{{dateText}}</text>
+        </view>
+
+        <view class="actions safe-bottom">
+            <view class="ghost-btn" bindtap="handleCancel">取消</view>
+            <view class="primary-btn {{pending ? 'btn-disabled' : ''}}" bindtap="handleSave">
+                {{pending ? '保存中…' : (mode === 'create' ? '添加到相册' : '保存修改')}}
+            </view>
+        </view>
+    </block>
+</view>

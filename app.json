@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/viewer/viewer",
+    "pages/edit/edit",
+    "pages/category/category"
+  ],
+  "window": {
+    "navigationBarTitleText": "光影相册",
+    "navigationBarBackgroundColor": "#0e1013",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0e1013",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

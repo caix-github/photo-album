@@ -1,0 +1,249 @@
+<view class="page">
+    <!-- 顶部标题区 -->
+    <view class="hero">
+        <view class="hero-top">
+            <view class="hero-titles">
+                <text class="hero-eyebrow">MY GALLERY</text>
+                <text class="hero-title">光影相册</text>
+            </view>
+            <view class="hero-actions">
+                <view class="icon-btn" bindtap="toggleSearch">
+                    <text class="icon-glyph">⌕</text>
+                </view>
+                <view class="icon-btn" bindtap="toggleLayout">
+                    <text class="icon-glyph">{{settings.layout === 'waterfall' ? '▦' : '▥'}}</text>
+                </view>
+                <view class="icon-btn" bindtap="handleManageCategory">
+                    <text class="icon-glyph">✚</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="stats-row" wx:if="{{viewState !== 'loading'}}">
+            <view class="stat">
+                <text class="stat-value">{{stats.total}}</text>
+                <text class="stat-label">全部</text>
+            </view>
+            <view class="stat-divider"></view>
+            <view class="stat">
+                <text class="stat-value">{{stats.image}}</text>
+                <text class="stat-label">照片</text>
+            </view>
+            <view class="stat-divider"></view>
+            <view class="stat">
+                <text class="stat-value">{{stats.video}}</text>
+                <text class="stat-label">视频</text>
+            </view>
+            <view class="stat-divider"></view>
+            <view class="stat">
+                <text class="stat-value">{{stats.categoryCount}}</text>
+                <text class="stat-label">分类</text>
+            </view>
+        </view>
+
+        <!-- 搜索条 -->
+        <view class="search-bar" wx:if="{{showSearch}}">
+            <text class="search-icon">⌕</text>
+            <input
+                class="search-input"
+                value="{{filters.keyword}}"
+                placeholder="搜索标题、备注、地点"
+                placeholder-class="search-placeholder"
+                confirm-type="search"
+                focus="{{showSearch}}"
+                bindinput="handleSearchInput"
+                bindconfirm="handleSearchConfirm"
+            />
+            <text class="search-clear" wx:if="{{filters.keyword}}" bindtap="clearKeyword">✕</text>
+        </view>
+
+        <!-- 分类胶囊 -->
+        <scroll-view class="chip-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+            <view class="chip-row">
+                <view
+                    class="chip {{filters.categoryId === item.id ? 'chip-active' : ''}}"
+                    wx:for="{{categoryChips}}"
+                    wx:key="id"
+                    data-id="{{item.id}}"
+                    bindtap="handleCategoryTap"
+                >
+                    <text class="chip-icon">{{item.icon}}</text>
+                    <text class="chip-name">{{item.name}}</text>
+                    <text class="chip-count">{{item.count}}</text>
+                </view>
+            </view>
+        </scroll-view>
+
+        <!-- 类型切换 + 筛选入口 -->
+        <view class="toolbar">
+            <view class="segmented">
+                <view
+                    class="segment {{filters.type === item.key ? 'segment-active' : ''}}"
+                    wx:for="{{typeFilters}}"
+                    wx:key="key"
+                    data-type="{{item.key}}"
+                    bindtap="handleTypeTap"
+                >
+                    <text class="segment-icon">{{item.icon}}</text>
+                    <text class="segment-label">{{item.label}}</text>
+                </view>
+            </view>
+            <view class="filter-entry {{activeCount ? 'filter-entry-active' : ''}}" bindtap="toggleFilterPanel">
+                <text class="filter-text">筛选</text>
+                <text class="filter-badge" wx:if="{{activeCount}}">{{activeCount}}</text>
+            </view>
+        </view>
+    </view>
+
+    <!-- 加载骨架 -->
+    <view class="skeleton-grid" wx:if="{{viewState === 'loading'}}">
+        <view class="skeleton-col">
+            <view class="skeleton-card wb-shimmer skeleton-tall"></view>
+            <view class="skeleton-card wb-shimmer skeleton-short"></view>
+            <view class="skeleton-card wb-shimmer skeleton-mid"></view>
+        </view>
+        <view class="skeleton-col">
+            <view class="skeleton-card wb-shimmer skeleton-short"></view>
+            <view class="skeleton-card wb-shimmer skeleton-tall"></view>
+            <view class="skeleton-card wb-shimmer skeleton-mid"></view>
+        </view>
+    </view>
+
+    <!-- 空态 -->
+    <view class="state-card" wx:elif="{{viewState === 'empty'}}">
+        <text class="state-emoji">🖼</text>
+        <text class="state-title">{{media.length ? '没有匹配的内容' : '相册还是空的'}}</text>
+        <text class="state-desc">
+            {{media.length ? '换个分类或清空筛选条件再试试' : '添加第一张照片或视频，开始记录你的光影'}}
+        </text>
+        <view class="state-actions">
+            <view class="btn btn-ghost" wx:if="{{media.length}}" bindtap="handleReset">清空筛选</view>
+            <view class="btn btn-primary" bindtap="handleAdd">添加媒体</view>
+        </view>
+    </view>
+
+    <!-- 错误态 -->
+    <view class="state-card" wx:elif="{{viewState === 'error'}}">
+        <text class="state-emoji">⚠️</text>
+        <text class="state-title">相册加载失败</text>
+        <text class="state-desc">本地存储读取异常，请重试</text>
+        <view class="state-actions">
+            <view class="btn btn-primary" bindtap="handleRetry">重新加载</view>
+        </view>
+    </view>
+
+    <!-- 内容 -->
+    <view class="masonry" wx:else>
+        <view class="masonry-col" wx:for="{{columns}}" wx:key="key" style="{{columnStyle}}">
+            <view
+                class="card"
+                wx:for="{{item.items}}"
+                wx:for-item="cell"
+                wx:key="id"
+                data-id="{{cell.id}}"
+                bindtap="handleCardTap"
+                bindlongpress="handleLongPress"
+            >
+                <view class="card-media" style="padding-bottom: {{cell.ratio * 100}}%;">
+                    <image
+                        class="card-image"
+                        src="{{cell.thumbUrl}}"
+                        mode="aspectFill"
+                        lazy-load
+                    />
+                    <view class="card-shade"></view>
+                    <view class="badge-video" wx:if="{{cell.isVideo}}">
+                        <text class="badge-play">▶</text>
+                        <text class="badge-duration">{{cell.durationText}}</text>
+                    </view>
+                    <view class="card-category" style="background: {{cell.categoryColor}};">
+                        <text class="card-category-text">{{cell.categoryIcon}} {{cell.categoryName}}</text>
+                    </view>
+                </view>
+                <view class="card-body">
+                    <text class="card-title wb-ellipsis">{{cell.title}}</text>
+                    <view class="card-meta">
+                        <text class="card-time">{{cell.timeText}}</text>
+                        <text class="card-edit" catchtap="handleEditTap" data-id="{{cell.id}}">编辑</text>
+                    </view>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <view class="list-footer" wx:if="{{viewState === 'ready'}}">
+        <text class="footer-text" wx:if="{{loadingMore}}">加载中…</text>
+        <text class="footer-text" wx:elif="{{hasMore}}">上滑加载更多</text>
+        <text class="footer-text" wx:else>— 已经到底啦 —</text>
+    </view>
+
+    <!-- 悬浮按钮 -->
+    <view class="fab" bindtap="handleAdd">
+        <text class="fab-icon">＋</text>
+    </view>
+
+    <view class="back-top" wx:if="{{showScrollTop}}" bindtap="scrollToTop">
+        <text class="back-top-icon">↑</text>
+    </view>
+
+    <!-- 筛选面板 -->
+    <view class="mask" wx:if="{{filterOpen}}" bindtap="closeFilterPanel"></view>
+    <view class="sheet {{filterOpen ? 'sheet-open' : ''}}" wx:if="{{filterOpen}}">
+        <view class="sheet-header">
+            <text class="sheet-title">筛选与排序</text>
+            <text class="sheet-close" bindtap="closeFilterPanel">✕</text>
+        </view>
+
+        <view class="sheet-section">
+            <text class="sheet-label">媒体类型</text>
+            <view class="option-row">
+                <view
+                    class="option {{filters.type === item.key ? 'option-active' : ''}}"
+                    wx:for="{{typeFilters}}"
+                    wx:key="key"
+                    data-type="{{item.key}}"
+                    bindtap="handleTypeTap"
+                >
+                    {{item.label}}
+                </view>
+            </view>
+        </view>
+
+        <view class="sheet-section">
+            <text class="sheet-label">所属分类</text>
+            <view class="option-row option-wrap">
+                <view
+                    class="option {{filters.categoryId === item.id ? 'option-active' : ''}}"
+                    wx:for="{{categoryChips}}"
+                    wx:key="id"
+                    data-id="{{item.id}}"
+                    bindtap="handleCategoryTap"
+                >
+                    {{item.icon}} {{item.name}}
+                </view>
+            </view>
+        </view>
+
+        <view class="sheet-section">
+            <text class="sheet-label">时间排序</text>
+            <view class="option-row">
+                <view
+                    class="option {{filters.sort === item.key ? 'option-active' : ''}}"
+                    wx:for="{{sortOptions}}"
+                    wx:key="key"
+                    data-sort="{{item.key}}"
+                    bindtap="handleSortTap"
+                >
+                    {{item.label}}
+                </view>
+            </view>
+        </view>
+
+        <view class="sheet-footer safe-bottom">
+            <view class="btn btn-ghost btn-flex" bindtap="handleReset">重置</view>
+            <view class="btn btn-primary btn-flex" bindtap="closeFilterPanel">
+                查看 {{visible.length}}{{hasMore ? '+' : ''}} 个结果
+            </view>
+        </view>
+    </view>
+</view>

@@ -1,0 +1,35 @@
+# 依赖 / 构建产物
+node_modules/
+miniprogram_npm/
+dist/
+build/
+
+# 微信开发者工具本地私有配置（含个人调试设置，不应提交）
+project.private.config.json
+.workbuddy/
+
+# 日志
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器 / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 环境变量与密钥
+.env
+.env.local
+.env.*.local
+
+# 小程序上传的代码包与临时产物
+*.zip
+.miniprogram/
